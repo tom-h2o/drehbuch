@@ -10,17 +10,27 @@
 <body>
 <header class="app-header">
   <h1>CFOP Trainer</h1>
-  <nav class="tabs" id="tabs">
-    <button class="tab-btn active" data-tab="cross">Cross</button>
-    <button class="tab-btn" data-tab="f2l">F2L</button>
-    <button class="tab-btn" data-tab="oll">OLL</button>
-    <button class="tab-btn" data-tab="pll">PLL</button>
-    <button class="tab-btn" data-tab="quiz">Quiz</button>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab-btn active" role="tab" id="tab-beginner" aria-controls="panel-beginner" data-tab="beginner">Anfänger</button>
+    <button class="tab-btn" role="tab" id="tab-cross" aria-controls="panel-cross" data-tab="cross">Cross</button>
+    <button class="tab-btn" role="tab" id="tab-f2l" aria-controls="panel-f2l" data-tab="f2l">F2L</button>
+    <button class="tab-btn" role="tab" id="tab-oll" aria-controls="panel-oll" data-tab="oll">OLL</button>
+    <button class="tab-btn" role="tab" id="tab-pll" aria-controls="panel-pll" data-tab="pll">PLL</button>
+    <button class="tab-btn" role="tab" id="tab-lookup" aria-controls="panel-lookup" data-tab="lookup">Algorithmen</button>
+    <button class="tab-btn" role="tab" id="tab-quiz" aria-controls="panel-quiz" data-tab="quiz">Quiz</button>
   </nav>
 </header>
 
 <main id="main">
-  <section id="panel-cross" class="tab-panel active">
+  <section id="panel-beginner" class="tab-panel active" role="tabpanel" aria-labelledby="tab-beginner">
+    <div class="panel-intro">
+      <h2>Anfängermethode &ndash; Schicht für Schicht</h2>
+      <p>Der einfachste Weg zum ersten gelösten Würfel: sieben Schritte mit nur wenigen kurzen Algorithmen. Danach geht es mit CFOP weiter.</p>
+    </div>
+    <div id="beginner-content"></div>
+  </section>
+
+  <section id="panel-cross" class="tab-panel" role="tabpanel" aria-labelledby="tab-cross">
     <div class="panel-intro">
       <h2>Cross</h2>
       <p>Das Cross wird intuitiv gelöst, nicht mit auswendig gelernten Algorithmen. Hier ein paar Grundprinzipien und Beispiel-Situationen zum Üben.</p>
@@ -28,7 +38,7 @@
     <div class="card-grid" id="grid-cross"></div>
   </section>
 
-  <section id="panel-f2l" class="tab-panel">
+  <section id="panel-f2l" class="tab-panel" role="tabpanel" aria-labelledby="tab-f2l">
     <div class="panel-intro">
       <h2>F2L &ndash; First Two Layers</h2>
       <p>41 Standardfälle für das Einsetzen von Ecke und Kante gleichzeitig.</p>
@@ -36,7 +46,7 @@
     <div class="card-grid" id="grid-f2l"></div>
   </section>
 
-  <section id="panel-oll" class="tab-panel">
+  <section id="panel-oll" class="tab-panel" role="tabpanel" aria-labelledby="tab-oll">
     <div class="panel-intro">
       <h2>OLL &ndash; Orientation of the Last Layer</h2>
       <p>Alle 57 Fälle, um die letzte Schicht farblich auszurichten (gelbe Seite oben).</p>
@@ -44,7 +54,7 @@
     <div class="card-grid" id="grid-oll"></div>
   </section>
 
-  <section id="panel-pll" class="tab-panel">
+  <section id="panel-pll" class="tab-panel" role="tabpanel" aria-labelledby="tab-pll">
     <div class="panel-intro">
       <h2>PLL &ndash; Permutation of the Last Layer</h2>
       <p>Alle 21 Fälle, um die letzte Schicht zu permutieren und den Würfel zu lösen.</p>
@@ -52,7 +62,15 @@
     <div class="card-grid" id="grid-pll"></div>
   </section>
 
-  <section id="panel-quiz" class="tab-panel">
+  <section id="panel-lookup" class="tab-panel" role="tabpanel" aria-labelledby="tab-lookup">
+    <div class="panel-intro">
+      <h2>Algorithmen nachschlagen</h2>
+      <p>Alle Algorithmen an einem Ort: benannte Trigger wie Sexy Move, Sune und Anti-Sune, die Anfängermethode, 2-Look-Sets sowie alle F2L-, OLL- und PLL-Fälle. Suche nach Name, Fallnummer oder Zugfolge.</p>
+    </div>
+    <div id="lookup-content"></div>
+  </section>
+
+  <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz">
     <div class="panel-intro">
       <h2>Quiz</h2>
       <p>Wähle eine Phase, versuche die Lösung aus dem Kopf, dann aufdecken und selbst bewerten.</p>

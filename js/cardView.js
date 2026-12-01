@@ -33,11 +33,11 @@ function createTwistyPlayer(caseData, { small = false } = {}) {
   return player;
 }
 
-function createPlayButton(player) {
+function createPlayButton(player, label = '▶ Lösung abspielen') {
   const btn = document.createElement('button');
   btn.className = 'play-btn';
   btn.type = 'button';
-  btn.textContent = '▶ Lösung abspielen';
+  btn.textContent = label;
   btn.addEventListener('click', () => {
     if (!isViewerReady(player)) {
       showViewerUnavailable();
@@ -84,8 +84,9 @@ function createNotationLine(label, alg) {
  * Erzeugt eine einzelne Karte fuer einen Fall.
  */
 export function createCard(caseData) {
+  const isNotation = caseData.group === 'NOTATION';
   const card = document.createElement('article');
-  card.className = 'case-card';
+  card.className = isNotation ? 'case-card notation-card' : 'case-card';
   card.dataset.caseId = caseData.id;
 
   const title = document.createElement('h3');
@@ -102,13 +103,13 @@ export function createCard(caseData) {
 
   const playerWrap = document.createElement('div');
   playerWrap.className = 'twisty-wrap';
-  const player = createTwistyPlayer(caseData);
+  const player = createTwistyPlayer(caseData, { small: isNotation });
   playerWrap.appendChild(player);
   card.appendChild(playerWrap);
 
   const controls = document.createElement('div');
   controls.className = 'card-controls';
-  controls.appendChild(createPlayButton(player));
+  controls.appendChild(createPlayButton(player, isNotation ? '▶ Abspielen' : undefined));
   controls.appendChild(createResetButton(player));
   card.appendChild(controls);
 
@@ -117,8 +118,10 @@ export function createCard(caseData) {
   if (caseData.setup) {
     notation.appendChild(createNotationLine('Setup', caseData.setup));
   }
-  notation.appendChild(createNotationLine('Lösung', caseData.alg));
-  card.appendChild(notation);
+  if (!isNotation) {
+    notation.appendChild(createNotationLine('Lösung', caseData.alg));
+  }
+  if (notation.childElementCount > 0) card.appendChild(notation);
 
   return card;
 }
