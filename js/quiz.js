@@ -3,23 +3,54 @@
 // einen Scramble-Zustand eines Falls. User deckt die Loesung auf und bewertet
 // sich selbst richtig/falsch. Fortschritt wird via progress.js persistiert.
 
+import { BEGINNER_STEPS } from './data/beginner.js';
 import { F2L_CASES } from './data/f2l.js';
 import { OLL_CASES } from './data/oll.js';
 import { PLL_CASES } from './data/pll.js';
-import { pickWeighted, recordResult, getGroupStats } from './progress.js';
-import { createTwistyPlayer, createPlayButton, createResetButton } from './cardView.js';
+import { EXTRA_TAGS } from './data/library.js';
+import { pickWeighted, recordResult, getGroupStats, loadLearningSet } from './progress.js';
+import { createCaseViewer, createControls, createAlgLine } from './cardView.js';
 
-const PHASE_CASES = {
-  f2l: F2L_CASES,
-  oll: OLL_CASES,
-  pll: PLL_CASES,
+const BEGINNER_CASES = BEGINNER_STEPS.flatMap((step) => step.cases).filter((c) => c.group === 'BEGINNER');
+const TWO_LOOK_CASES = [...OLL_CASES, ...PLL_CASES].filter((c) => (EXTRA_TAGS[c.id] || []).includes('2-Look'));
+const ALL_QUIZ_CASES = [...BEGINNER_CASES, ...F2L_CASES, ...OLL_CASES, ...PLL_CASES];
+
+// Jede Phase liefert ihre Faelle bei Bedarf (das Lernset kann sich aendern).
+const PHASES = {
+  f2l: { label: 'F2L', cases: () => F2L_CASES },
+  oll: { label: 'OLL', cases: () => OLL_CASES },
+  pll: { label: 'PLL', cases: () => PLL_CASES },
+  twolook: { label: '2-Look', cases: () => TWO_LOOK_CASES },
+  beginner: { label: 'Anfänger', cases: () => BEGINNER_CASES },
+  learnset: {
+    label: 'Mein Lernset',
+    cases: () => {
+      const set = loadLearningSet();
+      return ALL_QUIZ_CASES.filter((c) => set.has(c.id));
+    },
+    empty: 'Dein Lernset ist leer. Markiere Fälle mit ☆ auf den Karten (F2L, OLL, PLL, Anfänger), um sie hier gezielt zu üben.',
+  },
 };
+
+function phaseCases(phaseKey) {
+  return (PHASES[phaseKey] || PHASES.f2l).cases();
+}
+
+const ADVANCE_DELAY_MS = 900;
 
 let currentCase = null;
 let els = null;
+let advanceTimer = null;
+
+function cancelPendingAdvance() {
+  if (advanceTimer !== null) {
+    clearTimeout(advanceTimer);
+    advanceTimer = null;
+  }
+}
 
 function renderStats(phaseKey) {
-  const cases = PHASE_CASES[phaseKey];
+  const cases = phaseCases(phaseKey);
   const stats = getGroupStats(cases);
   els.stats.textContent =
     `${stats.seenCases}/${stats.totalCases} Fälle geübt · ` +
@@ -28,9 +59,13 @@ function renderStats(phaseKey) {
 }
 
 function nextCase() {
+  // Ein noch ausstehender Auto-Weiter-Timer (nach einer Bewertung) darf den
+  // jetzt gezogenen Fall nicht kurz darauf wieder ersetzen.
+  cancelPendingAdvance();
   const phaseKey = els.phaseSelect.value;
-  const cases = PHASE_CASES[phaseKey];
-  currentCase = pickWeighted(cases);
+  const cases = phaseCases(phaseKey);
+  const previousId = currentCase ? currentCase.id : null;
+  currentCase = pickWeighted(cases, previousId);
   renderQuizCard(phaseKey);
   renderStats(phaseKey);
 }
@@ -40,7 +75,7 @@ function renderQuizCard(phaseKey) {
   if (!currentCase) {
     const p = document.createElement('p');
     p.className = 'quiz-placeholder';
-    p.textContent = 'Keine Fälle in dieser Phase vorhanden.';
+    p.textContent = PHASES[phaseKey]?.empty || 'Keine Fälle in dieser Phase vorhanden.';
     els.cardWrap.appendChild(p);
     return;
   }
@@ -50,14 +85,11 @@ function renderQuizCard(phaseKey) {
 
   const label = document.createElement('div');
   label.className = 'quiz-phase-label';
-  label.textContent = phaseKey.toUpperCase();
+  label.textContent = PHASES[phaseKey]?.label || phaseKey;
   card.appendChild(label);
 
-  const playerWrap = document.createElement('div');
-  playerWrap.className = 'twisty-wrap';
-  const player = createTwistyPlayer(currentCase);
-  playerWrap.appendChild(player);
-  card.appendChild(playerWrap);
+  const { wrap, player } = createCaseViewer(currentCase);
+  card.appendChild(wrap);
 
   const revealArea = document.createElement('div');
   revealArea.className = 'quiz-reveal-area';
@@ -83,15 +115,10 @@ function renderQuizCard(phaseKey) {
     hiddenInfo.appendChild(tipEl);
   }
 
-  const algEl = document.createElement('p');
-  algEl.innerHTML = `<span class="notation-label">Lösung:</span> <code>${currentCase.alg}</code>`;
-  hiddenInfo.appendChild(algEl);
-
-  const controls = document.createElement('div');
-  controls.className = 'card-controls';
-  controls.appendChild(createPlayButton(player));
-  controls.appendChild(createResetButton(player));
-  hiddenInfo.appendChild(controls);
+  const algLine = createAlgLine('Lösung', currentCase.alg, player);
+  algLine.classList.add('case-notation');
+  hiddenInfo.appendChild(algLine);
+  hiddenInfo.appendChild(createControls(player));
 
   const rateArea = document.createElement('div');
   rateArea.className = 'quiz-rate-area';
@@ -123,13 +150,15 @@ function renderQuizCard(phaseKey) {
     recordResult(currentCase.id, correct);
     feedback.textContent = correct
       ? 'Gespeichert: richtig. Nächster Fall …'
-      : 'Gespeichert: falsch. Dieser Fall kommt bald wieder dran.';
+      : 'Gespeichert: falsch. Dieser Fall wird ab jetzt häufiger abgefragt.';
     rightBtn.disabled = true;
     wrongBtn.disabled = true;
     renderStats(phaseKey);
-    setTimeout(() => {
+    cancelPendingAdvance();
+    advanceTimer = setTimeout(() => {
+      advanceTimer = null;
       nextCase();
-    }, 900);
+    }, ADVANCE_DELAY_MS);
   }
 
   rightBtn.addEventListener('click', () => rate(true));
@@ -151,7 +180,13 @@ export function initQuiz() {
   });
 
   els.phaseSelect.addEventListener('change', () => {
-    renderStats(els.phaseSelect.value);
+    // Laeuft bereits eine Runde, sofort einen Fall der neuen Phase zeigen,
+    // damit Karte, Bewertung und Statistik zur gewaehlten Phase passen.
+    if (currentCase) {
+      nextCase();
+    } else {
+      renderStats(els.phaseSelect.value);
+    }
   });
 
   renderStats(els.phaseSelect.value);

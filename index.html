@@ -5,22 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CFOP Trainer</title>
 <link rel="stylesheet" href="css/style.css">
-<script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module"></script>
+<script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module" onerror="document.documentElement.dataset.twistyFailed = '1'"></script>
 </head>
 <body>
-<header class="app-header">
-  <h1>CFOP Trainer</h1>
-  <nav class="tabs" id="tabs">
-    <button class="tab-btn active" data-tab="cross">Cross</button>
-    <button class="tab-btn" data-tab="f2l">F2L</button>
-    <button class="tab-btn" data-tab="oll">OLL</button>
-    <button class="tab-btn" data-tab="pll">PLL</button>
-    <button class="tab-btn" data-tab="quiz">Quiz</button>
-  </nav>
+<header class="app-header" id="app-header">
+  <div class="header-row">
+    <h1>CFOP Trainer</h1>
+    <button type="button" class="settings-toggle" id="settings-toggle" aria-expanded="false" aria-controls="settings">⚙ Anzeige</button>
+    <div class="settings" id="settings" role="group" aria-label="Anzeige">
+      <label class="setting">Tempo
+        <select id="setting-tempo"></select>
+      </label>
+      <label class="setting" title="Teile, die für den jeweiligen Schritt egal sind, werden grau dargestellt.">
+        <input type="checkbox" id="setting-focus"> Unwichtiges ausgrauen
+      </label>
+    </div>
+  </div>
 </header>
 
+<div class="tabs-bar" id="tabs-bar">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab-btn active" role="tab" id="tab-beginner" aria-controls="panel-beginner" data-tab="beginner">Anfänger</button>
+    <button class="tab-btn" role="tab" id="tab-cross" aria-controls="panel-cross" data-tab="cross">Cross</button>
+    <button class="tab-btn" role="tab" id="tab-f2l" aria-controls="panel-f2l" data-tab="f2l">F2L</button>
+    <button class="tab-btn" role="tab" id="tab-oll" aria-controls="panel-oll" data-tab="oll">OLL</button>
+    <button class="tab-btn" role="tab" id="tab-pll" aria-controls="panel-pll" data-tab="pll">PLL</button>
+    <button class="tab-btn" role="tab" id="tab-lookup" aria-controls="panel-lookup" data-tab="lookup">Algorithmen</button>
+    <button class="tab-btn" role="tab" id="tab-quiz" aria-controls="panel-quiz" data-tab="quiz">Quiz</button>
+  </nav>
+</div>
+
 <main id="main">
-  <section id="panel-cross" class="tab-panel active">
+  <section id="panel-beginner" class="tab-panel active" role="tabpanel" aria-labelledby="tab-beginner">
+    <div class="panel-intro">
+      <h2>Anfängermethode &ndash; Schicht für Schicht</h2>
+      <p>Der einfachste Weg zum ersten gelösten Würfel: sieben Schritte mit nur wenigen kurzen Algorithmen. Danach geht es mit CFOP weiter.</p>
+    </div>
+    <div id="beginner-content"></div>
+  </section>
+
+  <section id="panel-cross" class="tab-panel" role="tabpanel" aria-labelledby="tab-cross">
     <div class="panel-intro">
       <h2>Cross</h2>
       <p>Das Cross wird intuitiv gelöst, nicht mit auswendig gelernten Algorithmen. Hier ein paar Grundprinzipien und Beispiel-Situationen zum Üben.</p>
@@ -28,15 +52,15 @@
     <div class="card-grid" id="grid-cross"></div>
   </section>
 
-  <section id="panel-f2l" class="tab-panel">
+  <section id="panel-f2l" class="tab-panel" role="tabpanel" aria-labelledby="tab-f2l">
     <div class="panel-intro">
       <h2>F2L &ndash; First Two Layers</h2>
-      <p>41 Standardfälle für das Einsetzen von Ecke und Kante gleichzeitig.</p>
+      <p>41 Standardfälle für das Einsetzen von Ecke und Kante gleichzeitig, sortiert danach, wo Ecke und Kante liegen. Mit ☆ nimmst du einen Fall in dein Lernset für das Quiz auf.</p>
     </div>
-    <div class="card-grid" id="grid-f2l"></div>
+    <div id="grid-f2l"></div>
   </section>
 
-  <section id="panel-oll" class="tab-panel">
+  <section id="panel-oll" class="tab-panel" role="tabpanel" aria-labelledby="tab-oll">
     <div class="panel-intro">
       <h2>OLL &ndash; Orientation of the Last Layer</h2>
       <p>Alle 57 Fälle, um die letzte Schicht farblich auszurichten (gelbe Seite oben).</p>
@@ -44,7 +68,7 @@
     <div class="card-grid" id="grid-oll"></div>
   </section>
 
-  <section id="panel-pll" class="tab-panel">
+  <section id="panel-pll" class="tab-panel" role="tabpanel" aria-labelledby="tab-pll">
     <div class="panel-intro">
       <h2>PLL &ndash; Permutation of the Last Layer</h2>
       <p>Alle 21 Fälle, um die letzte Schicht zu permutieren und den Würfel zu lösen.</p>
@@ -52,10 +76,18 @@
     <div class="card-grid" id="grid-pll"></div>
   </section>
 
-  <section id="panel-quiz" class="tab-panel">
+  <section id="panel-lookup" class="tab-panel" role="tabpanel" aria-labelledby="tab-lookup">
+    <div class="panel-intro">
+      <h2>Algorithmen nachschlagen</h2>
+      <p>Alle Algorithmen an einem Ort: benannte Trigger wie Sexy Move, Sune und Anti-Sune, die Anfängermethode, 2-Look-Sets sowie alle F2L-, OLL- und PLL-Fälle. Suche nach Name, Fallnummer oder Zugfolge.</p>
+    </div>
+    <div id="lookup-content"></div>
+  </section>
+
+  <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz">
     <div class="panel-intro">
       <h2>Quiz</h2>
-      <p>Wähle eine Phase, versuche die Lösung aus dem Kopf, dann aufdecken und selbst bewerten.</p>
+      <p>Wähle eine Phase oder dein eigenes Lernset (Fälle, die du auf den Karten mit ☆ markiert hast), versuche die Lösung aus dem Kopf, dann aufdecken und selbst bewerten.</p>
     </div>
     <div class="quiz-controls">
       <label for="quiz-phase">Phase:</label>
@@ -63,6 +95,9 @@
         <option value="f2l">F2L</option>
         <option value="oll">OLL</option>
         <option value="pll">PLL</option>
+        <option value="twolook">2-Look (OLL + PLL)</option>
+        <option value="beginner">Anfänger</option>
+        <option value="learnset">Mein Lernset ★</option>
       </select>
       <button id="quiz-start">Neue Runde starten</button>
       <div class="quiz-stats" id="quiz-stats"></div>
@@ -74,8 +109,22 @@
 </main>
 
 <footer class="app-footer">
-  <p>CFOP Trainer &middot; lokal, ohne Server, Fortschritt wird im Browser gespeichert.</p>
+  <p>CFOP Trainer &middot; läuft komplett im Browser, kein Backend nötig &middot; Fortschritt wird lokal im Browser gespeichert &middot; 3D-Würfel via cubing.js (Internetverbindung nötig).</p>
 </footer>
+
+<script>
+  // JavaScript-Module (js/app.js) werden von Browsern unter file:// blockiert.
+  // Dieses klassische Skript laeuft trotzdem und erklaert, was zu tun ist.
+  if (location.protocol === 'file:') {
+    var fileBanner = document.createElement('div');
+    fileBanner.className = 'status-banner';
+    fileBanner.setAttribute('role', 'alert');
+    fileBanner.textContent =
+      'Diese Seite muss über einen Webserver geöffnet werden – direkt als Datei (file://) blockiert der Browser die JavaScript-Module. ' +
+      'Im Projektordner z. B. „npx serve“ oder „python3 -m http.server“ starten und die angezeigte localhost-Adresse öffnen.';
+    document.getElementById('main').prepend(fileBanner);
+  }
+</script>
 
 <script type="module" src="js/app.js"></script>
 </body>
