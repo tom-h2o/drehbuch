@@ -44,12 +44,42 @@ function tabFromHash() {
   return document.querySelector(`.tab-btn[data-tab="${CSS.escape(name)}"]`) ? name : null;
 }
 
-function activateTab(target, { updateHash = true } = {}) {
+/** Blendet die Verlaeufe am Rand ein, wenn links/rechts weitere Tabs liegen. */
+function updateTabFades() {
+  const bar = document.getElementById('tabs-bar');
+  const nav = document.getElementById('tabs');
+  if (!bar || !nav) return;
+  const maxScroll = nav.scrollWidth - nav.clientWidth;
+  bar.classList.toggle('fade-left', nav.scrollLeft > 2);
+  bar.classList.toggle('fade-right', nav.scrollLeft < maxScroll - 2);
+}
+
+/** Scrollt die Tab-Leiste so, dass der aktive Tab mittig sichtbar ist. */
+function scrollTabIntoView(btn, smooth) {
+  const nav = document.getElementById('tabs');
+  if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+  const left = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
+  nav.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+}
+
+/**
+ * Nach einem Tab-Wechsel an den Anfang des neuen Tabs springen, statt mitten
+ * auf der Seite zu landen (die Tab-Leiste bleibt dabei oben sichtbar).
+ */
+function scrollToPanelStart() {
+  const bar = document.getElementById('tabs-bar');
+  if (bar && window.scrollY > bar.offsetTop) {
+    window.scrollTo({ top: bar.offsetTop });
+  }
+}
+
+function activateTab(target, { updateHash = true, userInitiated = true } = {}) {
   document.querySelectorAll('.tab-btn').forEach((b) => {
     const isActive = b.dataset.tab === target;
     b.classList.toggle('active', isActive);
     b.setAttribute('aria-selected', String(isActive));
     b.tabIndex = isActive ? 0 : -1;
+    if (isActive) scrollTabIntoView(b, userInitiated);
   });
   document.querySelectorAll('.tab-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === `panel-${target}`);
@@ -67,6 +97,8 @@ function activateTab(target, { updateHash = true } = {}) {
   if (updateHash && window.location.hash !== `#${target}`) {
     history.replaceState(null, '', `#${target}`);
   }
+
+  if (userInitiated) scrollToPanelStart();
 
   // Force recalculation/resize on active tab panels
   window.dispatchEvent(new Event('resize'));
@@ -94,10 +126,25 @@ function initTabs() {
 
   window.addEventListener('hashchange', () => {
     const tab = tabFromHash();
-    if (tab) activateTab(tab, { updateHash: false });
+    if (tab) activateTab(tab, { updateHash: false, userInitiated: false });
   });
 
-  activateTab(tabFromHash() || DEFAULT_TAB, { updateHash: false });
+  const nav = document.getElementById('tabs');
+  nav.addEventListener('scroll', updateTabFades, { passive: true });
+  window.addEventListener('resize', updateTabFades);
+
+  activateTab(tabFromHash() || DEFAULT_TAB, { updateHash: false, userInitiated: false });
+  updateTabFades();
+}
+
+function initSettingsToggle() {
+  const header = document.getElementById('app-header');
+  const toggle = document.getElementById('settings-toggle');
+  toggle.addEventListener('click', () => {
+    const open = !header.classList.contains('settings-open');
+    header.classList.toggle('settings-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
 }
 
 function initSettings() {
@@ -119,6 +166,7 @@ function initSettings() {
 function init() {
   watchViewerLoad();
   initSettings();
+  initSettingsToggle();
   initTabs();
   initQuiz();
 }

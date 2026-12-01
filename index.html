@@ -8,10 +8,11 @@
 <script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module" onerror="document.documentElement.dataset.twistyFailed = '1'"></script>
 </head>
 <body>
-<header class="app-header">
+<header class="app-header" id="app-header">
   <div class="header-row">
     <h1>CFOP Trainer</h1>
-    <div class="settings" role="group" aria-label="Anzeige">
+    <button type="button" class="settings-toggle" id="settings-toggle" aria-expanded="false" aria-controls="settings">⚙ Anzeige</button>
+    <div class="settings" id="settings" role="group" aria-label="Anzeige">
       <label class="setting">Tempo
         <select id="setting-tempo"></select>
       </label>
@@ -20,6 +21,9 @@
       </label>
     </div>
   </div>
+</header>
+
+<div class="tabs-bar" id="tabs-bar">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Bereiche">
     <button class="tab-btn active" role="tab" id="tab-beginner" aria-controls="panel-beginner" data-tab="beginner">Anfänger</button>
     <button class="tab-btn" role="tab" id="tab-cross" aria-controls="panel-cross" data-tab="cross">Cross</button>
@@ -29,7 +33,7 @@
     <button class="tab-btn" role="tab" id="tab-lookup" aria-controls="panel-lookup" data-tab="lookup">Algorithmen</button>
     <button class="tab-btn" role="tab" id="tab-quiz" aria-controls="panel-quiz" data-tab="quiz">Quiz</button>
   </nav>
-</header>
+</div>
 
 <main id="main">
   <section id="panel-beginner" class="tab-panel active" role="tabpanel" aria-labelledby="tab-beginner">

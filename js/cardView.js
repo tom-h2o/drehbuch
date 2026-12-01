@@ -286,6 +286,7 @@ export function createCard(caseData) {
   card.appendChild(wrap);
 
   card.appendChild(createControls(player, {
+    playLabel: isNotation ? '▶ Zeigen' : undefined,
     steps: !isNotation,
   }));
 
