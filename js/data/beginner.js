@@ -7,7 +7,7 @@ export const BEGINNER_STEPS = [
     "text": [
       "Jeder Buchstabe steht für eine Seite: R (rechts), L (links), U (oben), D (unten), F (vorne), B (hinten). Ohne Zusatz wird diese Seite um 90° im Uhrzeigersinn gedreht – so, als würdest du direkt auf diese Seite schauen.",
       "Ein Strich (R') bedeutet gegen den Uhrzeigersinn, eine 2 (R2) eine halbe Drehung. Kleinbuchstaben (r, f) drehen zwei Schichten zusammen, M dreht die mittlere Schicht wie L, und x, y, z drehen den ganzen Würfel.",
-      "Halte den Würfel in diesem Trainer immer so: Gelb oben, Weiß unten, Grün vorne. Klicke auf „Abspielen\", um jeden Zug zu sehen."
+      "Halte den Würfel in diesem Trainer immer so: Gelb oben, Weiß unten, Grün vorne. Klicke auf „Abspielen\", um jeden Zug zu sehen. Bei längeren Algorithmen gehst du mit ◂ und ▸ Zug für Zug, der aktuelle Zug ist in der Lösung markiert, und ⟲ setzt zurück. Das Tempo stellst du oben rechts ein."
     ],
     "cases": [
       {
@@ -122,7 +122,8 @@ export const BEGINNER_STEPS = [
         "tip": "Alle vier weißen Kanten liegen oben. Kante für Kante: U drehen bis die Farbe passt, dann Doppelzug nach unten.",
         "setup": "L2 U' B2 R2 U' F2 U'",
         "alg": "U F2 U R2 B2 U L2",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "cross"
       },
       {
         "id": "lbl-cross-2",
@@ -130,7 +131,8 @@ export const BEGINNER_STEPS = [
         "tip": "Die Kante liegt oben, Weiß zeigt nach oben. U' stellt sie über die grüne Mitte, F2 bringt sie nach unten.",
         "setup": "F2 U",
         "alg": "U' F2",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "cross"
       }
     ]
   },
@@ -148,7 +150,8 @@ export const BEGINNER_STEPS = [
         "tip": "Einmal R U R' U'.",
         "setup": "U R U' R'",
         "alg": "R U R' U'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "firstLayer"
       },
       {
         "id": "lbl-corners-2",
@@ -156,7 +159,8 @@ export const BEGINNER_STEPS = [
         "tip": "Dreimal R U R' U'.",
         "setup": "U R U' R' U R U' R' U R U' R'",
         "alg": "R U R' U' R U R' U' R U R' U'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "firstLayer"
       },
       {
         "id": "lbl-corners-3",
@@ -164,7 +168,8 @@ export const BEGINNER_STEPS = [
         "tip": "Fünfmal R U R' U'.",
         "setup": "U R U' R' U R U' R' U R U' R' U R U' R' U R U' R'",
         "alg": "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "firstLayer"
       }
     ]
   },
@@ -182,7 +187,8 @@ export const BEGINNER_STEPS = [
         "tip": "Vorne Grün passt, oben Orange gehört nach rechts.",
         "setup": "F' U' F U R U R' U'",
         "alg": "U R U' R' U' F' U F",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "f2l"
       },
       {
         "id": "lbl-middle-2",
@@ -190,7 +196,8 @@ export const BEGINNER_STEPS = [
         "tip": "Vorne Grün passt, oben Rot gehört nach links.",
         "setup": "F U F' U' L' U' L U",
         "alg": "U' L' U L U F U' F'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "f2l"
       }
     ]
   },
@@ -208,7 +215,8 @@ export const BEGINNER_STEPS = [
         "tip": "Linie waagerecht (links–rechts) halten.",
         "setup": "F U R U' R' F'",
         "alg": "F R U R' U' F'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "ollEdges"
       },
       {
         "id": "lbl-ycross-2",
@@ -216,7 +224,8 @@ export const BEGINNER_STEPS = [
         "tip": "Das L liegt hinten links.",
         "setup": "F U R U' R' F' F U R U' R' F'",
         "alg": "F R U R' U' F' F R U R' U' F'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "ollEdges"
       },
       {
         "id": "lbl-ycross-3",
@@ -224,7 +233,8 @@ export const BEGINNER_STEPS = [
         "tip": "Nach dem ersten Durchgang U2, damit das L hinten links liegt.",
         "setup": "F U R U' R' F' F U R U' R' F' U2 F U R U' R' F'",
         "alg": "F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "ollEdges"
       }
     ]
   },
@@ -242,7 +252,8 @@ export const BEGINNER_STEPS = [
         "tip": "Hinten und rechts passen schon, vorne und links sind vertauscht.",
         "setup": "U' R U2 R' U' R U' R'",
         "alg": "R U R' U R U2 R' U",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "llEdges"
       }
     ]
   },
@@ -260,7 +271,8 @@ export const BEGINNER_STEPS = [
         "tip": "Die richtige Ecke ist vorne rechts.",
         "setup": "L' U R U' L U R' U'",
         "alg": "U R U' L' U R' U' L",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "ll"
       }
     ]
   },
@@ -278,7 +290,8 @@ export const BEGINNER_STEPS = [
         "tip": "Vorne rechts: 2× R' D' R D, dann U, dann 4× R' D' R D, dann U'.",
         "setup": "U D' R' D R D' R' D R D' R' D R D' R' D R U' D' R' D R D' R' D R",
         "alg": "R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'",
-        "group": "BEGINNER"
+        "group": "BEGINNER",
+        "mask": "oll"
       }
     ]
   },

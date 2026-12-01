@@ -2,7 +2,7 @@
 // Rendert die Anfaengermethode (Schicht fuer Schicht): pro Schritt eine
 // Ueberschrift, kurze Erklaerung und Beispielkarten mit 3D-Animation.
 
-import { createCard } from './cardView.js';
+import { createCard, refreshCardStatus } from './cardView.js';
 
 export function renderBeginner(container, steps) {
   container.innerHTML = '';
@@ -51,4 +51,5 @@ export function renderBeginner(container, steps) {
   });
 
   container.appendChild(fragment);
+  refreshCardStatus(container);
 }

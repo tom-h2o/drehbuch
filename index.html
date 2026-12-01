@@ -9,7 +9,17 @@
 </head>
 <body>
 <header class="app-header">
-  <h1>CFOP Trainer</h1>
+  <div class="header-row">
+    <h1>CFOP Trainer</h1>
+    <div class="settings" role="group" aria-label="Anzeige">
+      <label class="setting">Tempo
+        <select id="setting-tempo"></select>
+      </label>
+      <label class="setting" title="Teile, die für den jeweiligen Schritt egal sind, werden grau dargestellt.">
+        <input type="checkbox" id="setting-focus"> Unwichtiges ausgrauen
+      </label>
+    </div>
+  </div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Bereiche">
     <button class="tab-btn active" role="tab" id="tab-beginner" aria-controls="panel-beginner" data-tab="beginner">Anfänger</button>
     <button class="tab-btn" role="tab" id="tab-cross" aria-controls="panel-cross" data-tab="cross">Cross</button>
@@ -41,9 +51,9 @@
   <section id="panel-f2l" class="tab-panel" role="tabpanel" aria-labelledby="tab-f2l">
     <div class="panel-intro">
       <h2>F2L &ndash; First Two Layers</h2>
-      <p>41 Standardfälle für das Einsetzen von Ecke und Kante gleichzeitig.</p>
+      <p>41 Standardfälle für das Einsetzen von Ecke und Kante gleichzeitig, sortiert danach, wo Ecke und Kante liegen. Mit ☆ nimmst du einen Fall in dein Lernset für das Quiz auf.</p>
     </div>
-    <div class="card-grid" id="grid-f2l"></div>
+    <div id="grid-f2l"></div>
   </section>
 
   <section id="panel-oll" class="tab-panel" role="tabpanel" aria-labelledby="tab-oll">
@@ -73,7 +83,7 @@
   <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz">
     <div class="panel-intro">
       <h2>Quiz</h2>
-      <p>Wähle eine Phase, versuche die Lösung aus dem Kopf, dann aufdecken und selbst bewerten.</p>
+      <p>Wähle eine Phase oder dein eigenes Lernset (Fälle, die du auf den Karten mit ☆ markiert hast), versuche die Lösung aus dem Kopf, dann aufdecken und selbst bewerten.</p>
     </div>
     <div class="quiz-controls">
       <label for="quiz-phase">Phase:</label>
@@ -81,6 +91,9 @@
         <option value="f2l">F2L</option>
         <option value="oll">OLL</option>
         <option value="pll">PLL</option>
+        <option value="twolook">2-Look (OLL + PLL)</option>
+        <option value="beginner">Anfänger</option>
+        <option value="learnset">Mein Lernset ★</option>
       </select>
       <button id="quiz-start">Neue Runde starten</button>
       <div class="quiz-stats" id="quiz-stats"></div>

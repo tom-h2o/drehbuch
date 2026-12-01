@@ -154,3 +154,45 @@ export function getGroupStats(cases) {
     mastered,
   };
 }
+
+/**
+ * Lernstand eines Falls fuer Badges auf den Karten:
+ * 'new' (nie geuebt), 'learning' (geuebt) oder 'mastered' (hoechste Box).
+ */
+export function getCaseStatus(caseId, progress = loadProgress()) {
+  const stats = getCaseStats(caseId, progress);
+  if (stats.seen === 0) return 'new';
+  return stats.box >= MAX_BOX ? 'mastered' : 'learning';
+}
+
+// --- Eigenes Lernset -------------------------------------------------------
+
+const LEARNSET_KEY = 'cfop-trainer-learnset-v1';
+
+/** @returns {Set<string>} ids der Faelle im eigenen Lernset */
+export function loadLearningSet() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LEARNSET_KEY) || '[]');
+    return new Set(Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveLearningSet(set) {
+  try {
+    localStorage.setItem(LEARNSET_KEY, JSON.stringify([...set]));
+  } catch (err) {
+    console.warn('Konnte Lernset nicht speichern.', err);
+  }
+}
+
+/** Nimmt einen Fall ins Lernset auf bzw. entfernt ihn. @returns {boolean} neuer Zustand */
+export function toggleLearningSet(caseId) {
+  const set = loadLearningSet();
+  const added = !set.has(caseId);
+  if (added) set.add(caseId);
+  else set.delete(caseId);
+  saveLearningSet(set);
+  return added;
+}

@@ -4,15 +4,16 @@
 
 import { BEGINNER_STEPS } from './data/beginner.js';
 import { CROSS_TIPS } from './data/cross.js';
-import { F2L_CASES } from './data/f2l.js';
+import { F2L_CASES, F2L_CATEGORIES } from './data/f2l.js';
 import { OLL_CASES } from './data/oll.js';
 import { PLL_CASES } from './data/pll.js';
 import { ALG_LIBRARY, EXTRA_TAGS } from './data/library.js';
-import { renderCards } from './cardView.js';
+import { renderCards, renderGroupedCards, refreshCardStatus } from './cardView.js';
 import { renderBeginner } from './beginnerView.js';
 import { buildLookupEntries, renderLookup } from './lookupView.js';
 import { initQuiz } from './quiz.js';
 import { watchViewerLoad } from './viewerStatus.js';
+import { getSettings, updateSettings, TEMPO_OPTIONS } from './settings.js';
 
 const DEFAULT_TAB = 'beginner';
 
@@ -20,7 +21,7 @@ const DEFAULT_TAB = 'beginner';
 const TAB_RENDERERS = {
   beginner: () => renderBeginner(document.getElementById('beginner-content'), BEGINNER_STEPS),
   cross: () => renderCards(document.getElementById('grid-cross'), CROSS_TIPS),
-  f2l: () => renderCards(document.getElementById('grid-f2l'), F2L_CASES),
+  f2l: () => renderGroupedCards(document.getElementById('grid-f2l'), F2L_CASES, F2L_CATEGORIES),
   oll: () => renderCards(document.getElementById('grid-oll'), OLL_CASES),
   pll: () => renderCards(document.getElementById('grid-pll'), PLL_CASES),
   lookup: () => renderLookup(
@@ -54,9 +55,13 @@ function activateTab(target, { updateHash = true } = {}) {
     panel.classList.toggle('active', panel.id === `panel-${target}`);
   });
 
+  const panel = document.getElementById(`panel-${target}`);
   if (!renderedTabs.has(target) && TAB_RENDERERS[target]) {
     TAB_RENDERERS[target]();
     renderedTabs.add(target);
+  } else if (panel) {
+    // Lernstand/Lernset koennen sich im Quiz oder auf anderen Tabs geaendert haben.
+    refreshCardStatus(panel);
   }
 
   if (updateHash && window.location.hash !== `#${target}`) {
@@ -95,8 +100,25 @@ function initTabs() {
   activateTab(tabFromHash() || DEFAULT_TAB, { updateHash: false });
 }
 
+function initSettings() {
+  const tempo = document.getElementById('setting-tempo');
+  const focus = document.getElementById('setting-focus');
+  const settings = getSettings();
+  TEMPO_OPTIONS.forEach((value) => {
+    const option = document.createElement('option');
+    option.value = String(value);
+    option.textContent = `${String(value).replace('.', ',')}×`;
+    tempo.appendChild(option);
+  });
+  tempo.value = String(settings.tempo);
+  focus.checked = settings.focus;
+  tempo.addEventListener('change', () => updateSettings({ tempo: Number(tempo.value) }));
+  focus.addEventListener('change', () => updateSettings({ focus: focus.checked }));
+}
+
 function init() {
   watchViewerLoad();
+  initSettings();
   initTabs();
   initQuiz();
 }

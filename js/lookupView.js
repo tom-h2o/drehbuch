@@ -3,7 +3,7 @@
 // Sune/Anti-Sune, Anfaengermethode, F2L, OLL, PLL). Der 3D-Player wird erst
 // beim Aufklappen eines Eintrags erzeugt.
 
-import { createTwistyPlayer, createPlayButton, createResetButton } from './cardView.js';
+import { createCaseViewer, createControls, createAlgLine } from './cardView.js';
 
 const FILTERS = ['Alle', 'Trigger', 'Anfänger', '2-Look', 'F2L', 'OLL', 'PLL'];
 
@@ -132,14 +132,10 @@ function createRow(entry) {
     if (!detail) {
       detail = document.createElement('div');
       detail.className = 'alg-detail';
-      const wrap = document.createElement('div');
-      wrap.className = 'twisty-wrap';
-      const player = createTwistyPlayer(entry);
-      wrap.appendChild(player);
-      const controls = document.createElement('div');
-      controls.className = 'card-controls';
-      controls.append(createPlayButton(player), createResetButton(player));
-      detail.append(wrap, controls);
+      const { wrap, player } = createCaseViewer(entry);
+      const algLine = createAlgLine('Ablauf', entry.alg, player);
+      algLine.classList.add('case-notation');
+      detail.append(wrap, createControls(player), algLine);
       row.appendChild(detail);
     } else {
       detail.hidden = !detail.hidden;
