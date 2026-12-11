@@ -4,10 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CFOP Trainer</title>
+<meta name="description" content="Zauberwürfel lernen: Anfängermethode, CFOP (Cross, F2L, OLL, PLL), Algorithmen nachschlagen und Quiz.">
+
+<!-- App-Symbol, Homescreen und Installation -->
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a1d24" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CFOP Trainer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<script>
+  // Ladebildschirm nur einmal pro Sitzung zeigen. Sicherheitsnetz: Falls
+  // js/splash.js nicht laedt, verschwindet er nach 6 Sekunden trotzdem.
+  (function () {
+    var root = document.documentElement;
+    try {
+      if (sessionStorage.getItem('cfop-splash-seen')) root.classList.add('no-splash');
+    } catch (e) { /* ignorieren */ }
+    setTimeout(function () { root.classList.add('no-splash'); }, 6000);
+  })();
+</script>
+
 <link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/splash.js"></script>
 <script src="https://cdn.cubing.net/v0/js/cubing/twisty" type="module" onerror="document.documentElement.dataset.twistyFailed = '1'"></script>
 </head>
 <body>
+<div id="splash" class="splash" role="presentation" aria-hidden="true">
+  <div class="splash-stage">
+    <div class="splash-cube" id="splash-cube"></div>
+  </div>
+  <p class="splash-title">CFOP Trainer</p>
+</div>
+
 <header class="app-header" id="app-header">
   <div class="header-row">
     <h1>CFOP Trainer</h1>
